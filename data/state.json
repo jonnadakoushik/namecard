@@ -1,0 +1,469 @@
+{
+  "activeGame": "scarfall2",
+  "teams": {
+    "1": {
+      "slot": 1,
+      "name": "s24",
+      "logoUrl": "/uploads/slot-bulk-1797396474096-mgcij.png",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "2": {
+      "slot": 2,
+      "name": "campus predators",
+      "logoUrl": "/uploads/slot-bulk-1797396474110-ci42w.png",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "3": {
+      "slot": 3,
+      "name": "chaoshunters",
+      "logoUrl": "/uploads/slot-bulk-1797396474148-1zoe4.png",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "4": {
+      "slot": 4,
+      "name": "vysionXproductions",
+      "logoUrl": "/uploads/slot-bulk-1797396474175-239d2.jpg",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "5": {
+      "slot": 5,
+      "name": "ELITE VALKYRIES",
+      "logoUrl": "/uploads/slot-bulk-1797396474178-soyig.jpg",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "6": {
+      "slot": 6,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "7": {
+      "slot": 7,
+      "name": "VORYNEX PRODUCTIONS™",
+      "logoUrl": "/uploads/slot-bulk-1797396474179-jqwqf.jpg",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "8": {
+      "slot": 8,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "9": {
+      "slot": 9,
+      "name": "Trinetra",
+      "logoUrl": "/uploads/slot-bulk-1797396474183-deb18.png",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "10": {
+      "slot": 10,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "11": {
+      "slot": 11,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "12": {
+      "slot": 12,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "13": {
+      "slot": 13,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "14": {
+      "slot": 14,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "15": {
+      "slot": 15,
+      "name": "aaaaaaaaaa",
+      "logoUrl": "/uploads/slot-15-1798224284246-kg024.jpg",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "16": {
+      "slot": 16,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "17": {
+      "slot": 17,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "18": {
+      "slot": 18,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "19": {
+      "slot": 19,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "20": {
+      "slot": 20,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "21": {
+      "slot": 21,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "22": {
+      "slot": 22,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "23": {
+      "slot": 23,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "24": {
+      "slot": 24,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    },
+    "25": {
+      "slot": 25,
+      "name": "",
+      "logoUrl": "",
+      "bannerColor": "#c81e5a",
+      "logoBgColor": "#12161d",
+      "textColor": "#ffffff"
+    }
+  },
+  "gameConfigs": {
+    "bgmi": {
+      "ocrBox": {
+        "x": 0.23691166669771885,
+        "y": 0.691340647003519,
+        "width": 0.025864788245491745,
+        "height": 0.049847331142028065
+      },
+      "overlayLayout": {
+        "canvasWidth": 1920,
+        "canvasHeight": 1080,
+        "showLogo": true,
+        "showNameBanner": true,
+        "showTopLeftLogo": true,
+        "fontFamily": "Barlow Condensed",
+        "logoBox": {
+          "x": 455,
+          "y": 747,
+          "width": 50,
+          "height": 54,
+          "radius": 0,
+          "padding": 2,
+          "borderColor": "rgba(255, 255, 255, 0.25)",
+          "borderWidth": 1,
+          "fit": "contain",
+          "shadow": true,
+          "showFallbackNumber": false
+        },
+        "nameBanner": {
+          "x": 505,
+          "y": 747,
+          "width": 220,
+          "height": 28,
+          "shape": "rectangle",
+          "skewDeg": -20,
+          "radius": 0,
+          "borderColor": "rgba(255, 255, 255, 0)",
+          "borderWidth": 0,
+          "fontSize": 16,
+          "letterSpacing": 0.8,
+          "fontWeight": 800,
+          "fontStyle": "normal",
+          "textAlign": "left",
+          "textShadow": true,
+          "uppercase": true,
+          "paddingLeft": 14,
+          "paddingRight": 14
+        },
+        "topLeftLogoBox": {
+          "x": 118,
+          "y": 124,
+          "width": 46,
+          "height": 46,
+          "radius": 0,
+          "padding": 2,
+          "bgColor": "#0c0e12",
+          "useTeamBg": false,
+          "borderColor": "rgba(255, 255, 255, 0)",
+          "borderWidth": 0,
+          "fit": "contain",
+          "shadow": false
+        },
+        "hideIfUnassigned": true,
+        "showCalibrationFrame": false,
+        "autoAlignToOcr": true,
+        "groupBottomCards": false,
+        "autoHideTimeoutMs": 2500,
+        "animationMs": 180
+      },
+      "ocrSettings": {
+        "fps": 6,
+        "stabilityFrames": 2,
+        "minConfidence": 40,
+        "polarity": "white-on-dark",
+        "whiteThreshold": 190,
+        "darkThreshold": 130,
+        "minSlot": 1,
+        "maxSlot": 25
+      },
+      "obsConfig": {
+        "url": "ws://127.0.0.1:4455",
+        "sourceName": "",
+        "fps": 6
+      }
+    },
+    "scarfall2": {
+      "ocrBox": {
+        "x": 0.33008110345887753,
+        "y": 0.7590643471962165,
+        "width": 0.026629404493599886,
+        "height": 0.05069684291871126
+      },
+      "overlayLayout": {
+        "canvasWidth": 1920,
+        "canvasHeight": 1080,
+        "showLogo": true,
+        "showNameBanner": true,
+        "showTopLeftLogo": false,
+        "fontFamily": "Bebas Neue",
+        "logoBox": {
+          "x": 636,
+          "y": 824,
+          "width": 47,
+          "height": 52,
+          "radius": 0,
+          "padding": 2,
+          "borderColor": "#ffffff",
+          "borderWidth": 1,
+          "fit": "contain",
+          "shadow": true,
+          "showFallbackNumber": false
+        },
+        "nameBanner": {
+          "x": 685,
+          "y": 824,
+          "width": 221,
+          "height": 51,
+          "shape": "rectangle",
+          "skewDeg": -24,
+          "radius": 0,
+          "borderColor": "#ffffff",
+          "borderWidth": 0,
+          "fontSize": 31,
+          "letterSpacing": 0.8,
+          "fontWeight": 800,
+          "fontStyle": "normal",
+          "textAlign": "left",
+          "textShadow": true,
+          "uppercase": true,
+          "paddingLeft": 14,
+          "paddingRight": 14
+        },
+        "topLeftLogoBox": {
+          "x": 112,
+          "y": 120,
+          "width": 44,
+          "height": 44,
+          "radius": 0,
+          "padding": 2,
+          "bgColor": "#0c0e12",
+          "useTeamBg": false,
+          "borderColor": "#ffffff",
+          "borderWidth": 0,
+          "fit": "contain",
+          "shadow": false
+        },
+        "hideIfUnassigned": true,
+        "showCalibrationFrame": false,
+        "autoAlignToOcr": true,
+        "groupBottomCards": false,
+        "autoHideTimeoutMs": 2500,
+        "animationMs": 180
+      },
+      "ocrSettings": {
+        "fps": 6,
+        "stabilityFrames": 2,
+        "minConfidence": 40,
+        "polarity": "dark-on-light",
+        "whiteThreshold": 190,
+        "darkThreshold": 130,
+        "minSlot": 1,
+        "maxSlot": 25
+      },
+      "obsConfig": {
+        "url": "ws://127.0.0.1:4455",
+        "sourceName": "",
+        "fps": 6
+      }
+    }
+  },
+  "config": {
+    "ocrBox": {
+      "x": 0.33008110345887753,
+      "y": 0.7590643471962165,
+      "width": 0.026629404493599886,
+      "height": 0.05069684291871126
+    },
+    "overlayLayout": {
+      "canvasWidth": 1920,
+      "canvasHeight": 1080,
+      "showLogo": true,
+      "showNameBanner": true,
+      "showTopLeftLogo": false,
+      "fontFamily": "Bebas Neue",
+      "logoBox": {
+        "x": 636,
+        "y": 824,
+        "width": 47,
+        "height": 52,
+        "radius": 0,
+        "padding": 2,
+        "borderColor": "#ffffff",
+        "borderWidth": 1,
+        "fit": "contain",
+        "shadow": true,
+        "showFallbackNumber": false
+      },
+      "nameBanner": {
+        "x": 685,
+        "y": 824,
+        "width": 221,
+        "height": 51,
+        "shape": "rectangle",
+        "skewDeg": -24,
+        "radius": 0,
+        "borderColor": "#ffffff",
+        "borderWidth": 0,
+        "fontSize": 31,
+        "letterSpacing": 0.8,
+        "fontWeight": 800,
+        "fontStyle": "normal",
+        "textAlign": "left",
+        "textShadow": true,
+        "uppercase": true,
+        "paddingLeft": 14,
+        "paddingRight": 14
+      },
+      "topLeftLogoBox": {
+        "x": 112,
+        "y": 120,
+        "width": 44,
+        "height": 44,
+        "radius": 0,
+        "padding": 2,
+        "bgColor": "#0c0e12",
+        "useTeamBg": false,
+        "borderColor": "#ffffff",
+        "borderWidth": 0,
+        "fit": "contain",
+        "shadow": false
+      },
+      "hideIfUnassigned": true,
+      "showCalibrationFrame": false,
+      "autoAlignToOcr": true,
+      "groupBottomCards": false,
+      "autoHideTimeoutMs": 2500,
+      "animationMs": 180
+    },
+    "ocrSettings": {
+      "fps": 6,
+      "stabilityFrames": 2,
+      "minConfidence": 40,
+      "polarity": "dark-on-light",
+      "whiteThreshold": 190,
+      "darkThreshold": 130,
+      "minSlot": 1,
+      "maxSlot": 25
+    },
+    "obsConfig": {
+      "url": "ws://127.0.0.1:4455",
+      "sourceName": "",
+      "fps": 6
+    }
+  },
+  "activeSlot": {
+    "slot": 2,
+    "source": "ocr",
+    "confidence": 87,
+    "updatedAt": 1798229625495
+  },
+  "security": {
+    "adminPasscode": "",
+    "ngrokAuthtoken": ""
+  }
+}

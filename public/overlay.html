@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Broadcast Slot Overlay — BGMI &amp; ScarFall 2.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Bebas+Neue&family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800&family=Orbitron:wght@600;700;800&family=Oswald:wght@500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;1,700&family=Rajdhani:wght@600;700&family=Roboto+Condensed:ital,wght@0,700;0,800;1,700&family=Russo+One&family=Teko:wght@500;600;700&display=swap" />
+  <style>
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent !important;
+      font-family: 'Barlow Condensed', 'Bahnschrift', 'Arial Narrow', Impact, sans-serif;
+      user-select: none;
+    }
+
+    #viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    #stage {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: center center;
+      pointer-events: none;
+    }
+
+    .hud-overlay-group {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity var(--anim-ms, 180ms) ease-out, transform var(--anim-ms, 180ms) ease-out;
+    }
+
+    .hud-overlay-group.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .logo-card,
+    .top-left-logo-card {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .logo-card img,
+    .top-left-logo-card img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+    }
+
+    .logo-fallback {
+      font-weight: 800;
+      font-size: 36px;
+      color: #ffffff;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .name-banner {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      box-shadow: 0 3px 14px rgba(0, 0, 0, 0.45);
+      transition: background-color 140ms ease;
+    }
+
+    .name-banner-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.05;
+      text-rendering: geometricPrecision;
+      width: 100%;
+    }
+
+    #calibrationStageFrame {
+      position: absolute;
+      inset: 0;
+      border: 4px dashed #22d3ee;
+      display: none;
+      pointer-events: none;
+      z-index: 9990;
+    }
+
+    #calibrationStageLabel {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 8px 14px;
+      background: rgba(8, 13, 24, 0.92);
+      border: 2px solid #22d3ee;
+      color: #22d3ee;
+      font-family: ui-monospace, monospace;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    #stage.calibrating .logo-card,
+    #stage.calibrating .name-banner,
+    #stage.calibrating .top-left-logo-card {
+      outline: 2px dashed #fbbf24;
+      outline-offset: 1px;
+    }
+
+    #debugBadge {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      padding: 6px 12px;
+      background: rgba(10, 14, 22, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e2e8f0;
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+      display: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage">
+      <div id="calibrationStageFrame">
+        <div id="calibrationStageLabel">OBS ALIGNMENT GUIDE</div>
+      </div>
+
+      <div id="hudGroup" class="hud-overlay-group">
+        <!-- Top-Left Team Eliminations Logo -->
+        <div id="topLeftLogoCard" class="top-left-logo-card">
+          <img id="topLeftLogoImg" alt="Team Top-Left Logo" style="display: none;" />
+          <span id="topLeftLogoFallback" class="logo-fallback" style="font-size: 20px; display: none;"></span>
+        </div>
+
+        <!-- Bottom-Left Slot Logo Card -->
+        <div id="logoCard" class="logo-card">
+          <img id="logoImg" alt="Team Logo" style="display: none;" />
+          <span id="logoFallback" class="logo-fallback" style="display: none;"></span>
+        </div>
+
+        <!-- Bottom-Left Team Name Banner -->
+        <div id="nameBanner" class="name-banner">
+          <div id="nameBannerText" class="name-banner-text"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="debugBadge">Connecting...</div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const forcedSlot = params.has('slot') ? Number(params.get('slot')) : null;
+      const debugMode = params.get('debug') === '1';
+      const urlCalibrate = params.get('calibrate') === '1';
+
+      const stageEl = document.getElementById('stage');
+      const calibrationFrame = document.getElementById('calibrationStageFrame');
+      const calibrationLabel = document.getElementById('calibrationStageLabel');
+      const hudGroup = document.getElementById('hudGroup');
+
+      const topLeftLogoCard = document.getElementById('topLeftLogoCard');
+      const topLeftLogoImg = document.getElementById('topLeftLogoImg');
+      const topLeftLogoFallback = document.getElementById('topLeftLogoFallback');
+
+      const logoCard = document.getElementById('logoCard');
+      const logoImg = document.getElementById('logoImg');
+      const logoFallback = document.getElementById('logoFallback');
+
+      const nameBanner = document.getElementById('nameBanner');
+      const nameBannerText = document.getElementById('nameBannerText');
+
+      const debugBadge = document.getElementById('debugBadge');
+      if (debugMode) debugBadge.style.display = 'block';
+
+      let state = {
+        activeGame: 'bgmi',
+        teams: {},
+        config: null,
+        activeSlot: { slot: null, source: 'none', confidence: 0 }
+      };
+
+      const preloadedLogos = new Set();
+      function preloadTeamLogos(teams) {
+        if (!teams) return;
+        Object.values(teams).forEach((t) => {
+          if (t && t.logoUrl && !preloadedLogos.has(t.logoUrl)) {
+            preloadedLogos.add(t.logoUrl);
+            const img = new Image();
+            img.src = t.logoUrl;
+          }
+        });
+      }
+
+      function scaleStage() {
+        const cfg = state.config && state.config.overlayLayout;
+        const cw = (cfg && cfg.canvasWidth) || 1920;
+        const ch = (cfg && cfg.canvasHeight) || 1080;
+        stageEl.style.width = cw + 'px';
+        stageEl.style.height = ch + 'px';
+        const scale = Math.min(window.innerWidth / cw, window.innerHeight / ch);
+        stageEl.style.transform = `translate(-50%, -50%) scale(${scale})`;
+      }
+
+      window.addEventListener('resize', scaleStage);
+
+      function render() {
+        scaleStage();
+        if (!state.config || !state.config.overlayLayout) {
+          hudGroup.classList.remove('visible');
+          return;
+        }
+
+        const layout = state.config.overlayLayout;
+        const logoBox = layout.logoBox;
+        const banner = layout.nameBanner;
+        const tlBox = layout.topLeftLogoBox || {};
+        const isCalibrating = urlCalibrate || Boolean(layout.showCalibrationFrame);
+
+        const fontFamily = (layout.fontFamily || 'Barlow Condensed').replace(/['"]/g, '').trim() || 'Barlow Condensed';
+        const fontStack = `'${fontFamily}', 'Barlow Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif`;
+        document.body.style.fontFamily = fontStack;
+
+        stageEl.classList.toggle('calibrating', isCalibrating);
+        calibrationFrame.style.display = isCalibrating ? 'block' : 'none';
+        if (isCalibrating) {
+          const cw = layout.canvasWidth || 1920;
+          const ch = layout.canvasHeight || 1080;
+          const sizeWarn = (window.innerWidth !== cw || window.innerHeight !== ch)
+            ? ` | OBS Size: ${window.innerWidth}x${window.innerHeight} (set ${cw}x${ch})`
+            : ` | ${cw}x${ch} OK`;
+          calibrationLabel.textContent = `GUIDE | Bottom(${logoBox.x},${logoBox.y}) TopLeft(${tlBox.x ?? 112},${tlBox.y ?? 120})${sizeWarn}`;
+        }
+
+        hudGroup.style.setProperty('--anim-ms', (layout.animationMs ?? 180) + 'ms');
+
+        const activeOrPreviewSlot = Number.isInteger(forcedSlot) && forcedSlot > 0
+          ? forcedSlot
+          : (state.activeSlot ? state.activeSlot.slot : null);
+        const effectiveSlot = activeOrPreviewSlot || (isCalibrating ? 1 : null);
+
+        if (!effectiveSlot) {
+          hudGroup.classList.remove('visible');
+          if (debugMode) debugBadge.textContent = 'WS Connected | Slot: None';
+          return;
+        }
+
+        const team = state.teams[String(effectiveSlot)] || {
+          slot: effectiveSlot,
+          name: isCalibrating ? 'SAMPLE TEAM' : '',
+          logoUrl: '',
+          bannerColor: '#0e7490',
+          logoBgColor: '#0c1824',
+          textColor: '#ffffff'
+        };
+
+        const hasName = Boolean(team.name && team.name.trim().length > 0);
+        const hasLogo = Boolean(team.logoUrl && team.logoUrl.trim().length > 0);
+
+        const isForcedPreview = Number.isInteger(forcedSlot) && forcedSlot > 0;
+        if (!isCalibrating && !isForcedPreview && layout.hideIfUnassigned && !hasName && !hasLogo) {
+          hudGroup.classList.remove('visible');
+          if (debugMode) debugBadge.textContent = `Slot ${effectiveSlot} (Unassigned - Hidden)`;
+          return;
+        }
+
+        // 1. Bottom-Left Slot Logo Card (Sharp Rectangle by default)
+        const showLogo = layout.showLogo !== false;
+        logoCard.style.left = logoBox.x + 'px';
+        logoCard.style.top = logoBox.y + 'px';
+        logoCard.style.width = logoBox.width + 'px';
+        logoCard.style.height = logoBox.height + 'px';
+        logoCard.style.borderRadius = (logoBox.radius ?? 0) + 'px';
+        logoCard.style.padding = (logoBox.padding ?? 2) + 'px';
+        logoCard.style.backgroundColor = team.logoBgColor || '#0c1824';
+        logoCard.style.border = logoBox.borderWidth
+          ? `${logoBox.borderWidth}px solid ${logoBox.borderColor || 'rgba(255,255,255,0.18)'}`
+          : 'none';
+        logoCard.style.boxShadow = logoBox.shadow === false ? 'none' : '0 4px 14px rgba(0, 0, 0, 0.5)';
+        logoImg.style.objectFit = logoBox.fit || 'contain';
+
+        if (!showLogo) {
+          logoCard.style.display = 'none';
+        } else if (hasLogo) {
+          if (logoImg.getAttribute('src') !== team.logoUrl) logoImg.src = team.logoUrl;
+          logoImg.style.display = 'block';
+          logoFallback.style.display = 'none';
+          logoCard.style.display = 'flex';
+        } else if (isCalibrating || isForcedPreview || logoBox.showFallbackNumber || !layout.hideIfUnassigned) {
+          logoImg.style.display = 'none';
+          logoFallback.textContent = hasName ? team.name.slice(0, 3).toUpperCase() : String(effectiveSlot);
+          logoFallback.style.display = 'block';
+          logoCard.style.display = 'flex';
+        } else {
+          logoCard.style.display = 'none';
+        }
+
+        // 2. Bottom-Left Team Name Banner (Sharp Rectangle default or Slanted)
+        const showBanner = layout.showNameBanner !== false;
+        const shape = banner.shape || 'rectangle';
+        const padLeft = Math.max(0, Number(banner.paddingLeft ?? 14));
+        const padRight = Math.max(0, Number(banner.paddingRight ?? 14));
+        const textAlign = ['left', 'center', 'right'].includes(banner.textAlign) ? banner.textAlign : 'left';
+        const fontStyle = banner.fontStyle === 'italic' ? 'italic' : 'normal';
+        const useTextShadow = banner.textShadow !== false;
+
+        nameBanner.style.left = banner.x + 'px';
+        nameBanner.style.top = banner.y + 'px';
+        nameBanner.style.width = banner.width + 'px';
+        nameBanner.style.height = banner.height + 'px';
+        nameBanner.style.backgroundColor = team.bannerColor || '#0e7490';
+        nameBanner.style.paddingLeft = padLeft + 'px';
+        nameBanner.style.fontFamily = fontStack;
+
+        if (shape === 'slanted') {
+          const slantPx = Math.round(Math.tan((Math.abs(banner.skewDeg ?? -20) * Math.PI) / 180) * banner.height);
+          const clampedSlant = Math.max(0, Math.min(banner.width - 10, slantPx));
+          nameBanner.style.clipPath = `polygon(0 0, calc(100% - ${clampedSlant}px) 0, 100% 100%, 0 100%)`;
+          nameBanner.style.borderRadius = '0px';
+          nameBanner.style.border = 'none';
+          nameBanner.style.paddingRight = (clampedSlant + Math.max(8, padRight)) + 'px';
+        } else {
+          nameBanner.style.clipPath = 'none';
+          nameBanner.style.borderRadius = (banner.radius ?? 0) + 'px';
+          nameBanner.style.border = banner.borderWidth
+            ? `${banner.borderWidth}px solid ${banner.borderColor || 'transparent'}`
+            : 'none';
+          nameBanner.style.paddingRight = padRight + 'px';
+        }
+
+        if (!showBanner) {
+          nameBanner.style.display = 'none';
+        } else if (hasName || isCalibrating || isForcedPreview || !layout.hideIfUnassigned) {
+          nameBanner.style.display = 'flex';
+          nameBannerText.textContent = hasName ? team.name : `TEAM ${effectiveSlot}`;
+          nameBannerText.style.color = team.textColor || '#ffffff';
+          const baseFs = Number(banner.fontSize ?? 22) || 22;
+          nameBannerText.style.fontFamily = fontStack;
+          nameBannerText.style.fontSize = baseFs + 'px';
+          nameBannerText.style.fontWeight = String(banner.fontWeight ?? 800);
+          nameBannerText.style.fontStyle = fontStyle;
+          nameBannerText.style.letterSpacing = (banner.letterSpacing ?? 0.8) + 'px';
+          nameBannerText.style.textAlign = textAlign;
+          nameBannerText.style.textTransform = banner.uppercase !== false ? 'uppercase' : 'none';
+          nameBannerText.style.textShadow = useTextShadow ? '0 1px 4px rgba(0, 0, 0, 0.55)' : 'none';
+
+          let fs = baseFs;
+          while (fs > 9 && nameBannerText.scrollWidth > nameBannerText.clientWidth + 1) {
+            fs -= 1;
+            nameBannerText.style.fontSize = fs + 'px';
+          }
+        } else {
+          nameBanner.style.display = 'none';
+        }
+
+        // 3. Top-Left Team Eliminations Logo Box (Sharp Rectangle synced with Slot #)
+        const showTopLeft = layout.showTopLeftLogo !== false;
+        topLeftLogoCard.style.left = (tlBox.x ?? 112) + 'px';
+        topLeftLogoCard.style.top = (tlBox.y ?? 120) + 'px';
+        topLeftLogoCard.style.width = (tlBox.width ?? 44) + 'px';
+        topLeftLogoCard.style.height = (tlBox.height ?? 44) + 'px';
+        topLeftLogoCard.style.borderRadius = (tlBox.radius ?? 0) + 'px';
+        topLeftLogoCard.style.padding = (tlBox.padding ?? 2) + 'px';
+        topLeftLogoCard.style.backgroundColor = tlBox.useTeamBg
+          ? (team.logoBgColor || '#0c0e12')
+          : (tlBox.bgColor || '#0c0e12');
+        topLeftLogoCard.style.border = tlBox.borderWidth
+          ? `${tlBox.borderWidth}px solid ${tlBox.borderColor || 'rgba(255,255,255,0.2)'}`
+          : 'none';
+        topLeftLogoCard.style.boxShadow = tlBox.shadow ? '0 3px 10px rgba(0, 0, 0, 0.5)' : 'none';
+        topLeftLogoImg.style.objectFit = tlBox.fit || 'contain';
+
+        if (!showTopLeft) {
+          topLeftLogoCard.style.display = 'none';
+        } else if (hasLogo) {
+          if (topLeftLogoImg.getAttribute('src') !== team.logoUrl) topLeftLogoImg.src = team.logoUrl;
+          topLeftLogoImg.style.display = 'block';
+          topLeftLogoFallback.style.display = 'none';
+          topLeftLogoCard.style.display = 'flex';
+        } else if (isCalibrating) {
+          topLeftLogoImg.style.display = 'none';
+          topLeftLogoFallback.textContent = String(effectiveSlot);
+          topLeftLogoFallback.style.display = 'block';
+          topLeftLogoCard.style.display = 'flex';
+        } else {
+          topLeftLogoCard.style.display = 'none';
+        }
+
+        hudGroup.classList.add('visible');
+        if (debugMode) {
+          debugBadge.textContent = `Slot ${effectiveSlot} | ${team.name || 'No Name'}`;
+        }
+      }
+
+      function applyStatePayload(data) {
+        if (!data) return;
+        state.activeGame = data.activeGame || state.activeGame;
+        state.teams = data.teams || state.teams || {};
+        state.config = data.config || state.config;
+        state.activeSlot = data.activeSlot || state.activeSlot;
+        preloadTeamLogos(state.teams);
+        render();
+      }
+
+      function fetchLatestState() {
+        fetch(`/api/state?t=${Date.now()}`, { cache: 'no-store' })
+          .then((r) => r.json())
+          .then(applyStatePayload)
+          .catch(() => {});
+      }
+
+      fetchLatestState();
+
+      let reconnectDelay = 500;
+      let wsPingTimer = null;
+      let activeWs = null;
+      function connectWS() {
+        const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const ws = new WebSocket(`${proto}//${window.location.host}`);
+        activeWs = ws;
+
+        ws.onopen = () => {
+          reconnectDelay = 500;
+          if (debugMode) debugBadge.textContent = 'WS Connected';
+          const isEmbeddedPreview = params.get('preview') === '1' || window.self !== window.top;
+          ws.send(JSON.stringify({ type: 'register_client', role: isEmbeddedPreview ? 'preview' : 'overlay' }));
+          clearInterval(wsPingTimer);
+          wsPingTimer = setInterval(() => {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ type: 'ping' }));
+            }
+          }, 25000);
+        };
+
+        ws.onmessage = (event) => {
+          try {
+            const msg = JSON.parse(event.data);
+            if (msg.type === 'full_state') {
+              applyStatePayload(msg);
+              return;
+            } else if (msg.type === 'game_update') {
+              state.activeGame = msg.activeGame || state.activeGame;
+              state.config = msg.config || state.config;
+            } else if (msg.type === 'active_slot') {
+              state.activeSlot = msg.activeSlot;
+            } else if (msg.type === 'teams_update') {
+              state.teams = msg.teams || {};
+              preloadTeamLogos(state.teams);
+            } else if (msg.type === 'config_update') {
+              state.config = msg.config || state.config;
+            }
+            render();
+          } catch (err) {
+            console.error('Overlay WS parse error:', err);
+          }
+        };
+
+        ws.onclose = () => {
+          clearInterval(wsPingTimer);
+          if (debugMode) debugBadge.textContent = 'WS Reconnecting...';
+          setTimeout(connectWS, reconnectDelay);
+          reconnectDelay = Math.min(5000, reconnectDelay * 1.5);
+        };
+
+        ws.onerror = () => ws.close();
+      }
+
+      // HTTP fallback sync in case OBS runs behind a tunnel that interrupts WebSockets
+      setInterval(() => {
+        if (!activeWs || activeWs.readyState !== WebSocket.OPEN) {
+          fetchLatestState();
+        }
+      }, 2000);
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(render).catch(() => {});
+        document.fonts.addEventListener('loadingdone', render);
+      }
+
+      connectWS();
+    })();
+  </script>
+</body>
+</html>

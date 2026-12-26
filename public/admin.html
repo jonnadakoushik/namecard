@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Broadcast HUD Studio — BGMI &amp; ScarFall 2.0 Slot OCR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Bebas+Neue&family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800&family=Orbitron:wght@600;700;800&family=Oswald:wght@500;600;700&family=Poppins:ital,wght@0,600;0,700;0,800;1,700&family=Rajdhani:wght@600;700&family=Roboto+Condensed:ital,wght@0,700;0,800;1,700&family=Russo+One&family=Teko:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" id="brandBadge">BG</div>
+      <div>
+        <h1 id="brandTitle">Broadcast HUD Studio</h1>
+        <p id="brandSubtitle">BGMI &bull; Live Slot OCR &bull; Top-Left &amp; Bottom-Left Logos &bull; Remote Admin</p>
+      </div>
+    </div>
+
+    <div class="game-switcher" role="group" aria-label="Select Game">
+      <span class="game-switcher-label">Game</span>
+      <button class="game-btn active" data-game="bgmi">BGMI</button>
+      <button class="game-btn" data-game="scarfall2">ScarFall 2.0</button>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-view="live">Live OCR &amp; Control</button>
+      <button class="nav-tab" data-view="roster">Teams &amp; Bulk Logos (<span id="assignedCountBadge">0</span>/25)</button>
+      <button class="nav-tab" data-view="setup">Customization &amp; Remote Link</button>
+    </nav>
+
+    <div class="status-pills">
+      <div class="pill">
+        <span id="wsDot" class="dot amber"></span>
+        <span id="wsStatusText">Connecting...</span>
+      </div>
+      <div class="pill">
+        <span id="ocrDot" class="dot"></span>
+        <span id="ocrStatusText">OCR Idle</span>
+      </div>
+      <div class="pill" title="Live OBS Browser Source connections on /overlay">
+        <span id="obsOverlayDot" class="dot amber"></span>
+        <span id="obsOverlayStatusText">OBS: Waiting</span>
+      </div>
+      <div class="pill">
+        <span>Live:</span>
+        <strong id="topActiveSlot" style="color: var(--cyan);">None</strong>
+      </div>
+      <a href="/overlay" target="_blank" class="btn btn-sm">Open Overlay</a>
+      <button id="clearActiveBtn" class="btn btn-danger btn-sm">Hide Overlay</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: LIVE BROADCAST & OCR -->
+    <section id="view-live" class="view-panel active">
+      <div class="live-grid">
+        <!-- Left: Game Feed + Interactive Calibration + OCR -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Game Feed &amp; Box Selectors</h2>
+                <p class="muted" id="stageGameHint">Cyan box reads Slot # &bull; Green box places Top-Left Team Logo &bull; Both switch automatically per slot</p>
+              </div>
+              <div class="row">
+                <button id="toggleDragCardsBtn" class="btn btn-sm" title="Drag and resize Logo Box and Team Name Box directly on the stage">Move / Resize Cards</button>
+                <button id="groupCardsBtn" class="btn btn-sm" title="Toggle between moving Logo and Team Name separately or grouped together">Mode: Separate</button>
+                <button id="snapToOcrBtn" class="btn btn-cyan btn-sm" title="Snap Bottom Logo over Cyan OCR Box and align Banner next to it">Snap Together</button>
+                <label class="row muted" style="font-size: 12px; cursor: pointer;">
+                  <input id="toggleOverlayPreview" type="checkbox" checked />
+                  Preview
+                </label>
+                <label class="row muted" style="font-size: 12px; cursor: pointer;">
+                  <input id="toggleTopLeftSelector" type="checkbox" checked />
+                  Top-Left Selector
+                </label>
+                <label class="row muted" style="font-size: 12px; cursor: pointer;">
+                  <input id="toggleAutoFollowOcr" type="checkbox" />
+                  Auto-Follow OCR
+                </label>
+              </div>
+            </div>
+
+            <div class="tabs">
+              <button class="tab-btn active" data-tab="screen">Screen / Capture Card</button>
+              <button class="tab-btn" data-tab="obs">OBS WebSocket</button>
+              <button class="tab-btn" data-tab="image">Test Screenshot</button>
+            </div>
+
+            <div class="tab-panel active" id="tab-screen">
+              <div class="row">
+                <button id="startScreenBtn" class="btn btn-primary">Share Game Window / Screen</button>
+                <select id="videoDeviceSelect" style="max-width: 220px;">
+                  <option value="">-- Capture Card / Virtual Cam --</option>
+                </select>
+                <button id="startCamBtn" class="btn">Use Camera</button>
+                <button id="stopSourceBtn" class="btn btn-danger" disabled>Stop Feed</button>
+              </div>
+            </div>
+
+            <div class="tab-panel" id="tab-obs">
+              <div class="row" style="margin-bottom: 8px;">
+                <input id="obsUrlInput" type="text" value="ws://127.0.0.1:4455" placeholder="ws://127.0.0.1:4455" style="width: 185px;" />
+                <input id="obsPasswordInput" type="password" placeholder="OBS WS Password (if set)" style="width: 170px;" />
+                <button id="obsConnectBtn" class="btn btn-primary">Connect OBS</button>
+                <button id="obsDisconnectBtn" class="btn btn-danger" style="display: none;">Disconnect</button>
+              </div>
+              <div class="row">
+                <select id="obsSourceSelect" style="flex: 1;">
+                  <option value="">-- Connect OBS to list sources --</option>
+                </select>
+                <button id="obsRefreshSourcesBtn" class="btn btn-sm" disabled>Refresh</button>
+                <button id="obsStartFeedBtn" class="btn btn-cyan btn-sm" disabled>Start OBS Feed</button>
+                <button id="obsStopFeedBtn" class="btn btn-danger btn-sm" style="display: none;">Stop OBS Feed</button>
+              </div>
+            </div>
+
+            <div class="tab-panel" id="tab-image">
+              <div class="row">
+                <input id="refImageInput" type="file" accept="image/*" />
+                <button id="runSingleOcrBtn" class="btn btn-cyan btn-sm">Run OCR Once</button>
+              </div>
+            </div>
+
+            <div id="stageWrap" class="stage-wrap">
+              <div id="stagePlaceholder" class="stage-placeholder">
+                <strong>No video feed active</strong>
+                <span id="stagePlaceholderHint">Share your game window, connect OBS WebSocket, or upload a screenshot to calibrate boxes.</span>
+              </div>
+              <video id="captureVideo" autoplay muted playsinline></video>
+              <img id="refImage" alt="Calibration Frame" />
+
+              <div id="stageOverlayPreview">
+                <div id="previewTopLeftLogo">
+                  <span class="card-tag">TOP-LEFT</span>
+                  <img id="previewTopLeftImg" alt="" /><span id="previewTopLeftFallback" class="preview-fallback" style="display: none;"></span>
+                  <div class="card-resize-handle" id="previewTopLeftResizeHandle" title="Resize Top-Left Logo"></div>
+                </div>
+                <div id="previewLogoBox">
+                  <span class="card-tag">LOGO</span>
+                  <img id="previewLogoImg" alt="" /><span id="previewLogoFallback" class="preview-fallback" style="display: none;"></span>
+                  <div class="card-resize-handle" id="previewLogoResizeHandle" title="Resize Logo Box"></div>
+                </div>
+                <div id="previewNameBanner">
+                  <span class="card-tag">TEAM NAME</span>
+                  <span id="previewBannerText">TEAM NAME</span>
+                  <div class="card-resize-handle" id="previewBannerResizeHandle" title="Resize Team Name Banner"></div>
+                </div>
+              </div>
+
+              <div id="ocrSelectBox" title="Drag over the bottom-left slot number box">
+                <span class="box-label">OCR SLOT #</span>
+                <div class="resize-handle" id="ocrResizeHandle"></div>
+              </div>
+
+              <div id="topLeftSelectBox" title="Drag &amp; resize onto the top-left Team Eliminations logo spot">
+                <span class="box-label">TOP-LEFT LOGO BOX</span>
+                <div class="resize-handle" id="topLeftResizeHandle"></div>
+              </div>
+            </div>
+
+            <div class="ocr-telemetry">
+              <div class="ocr-preview-box" title="Preprocessed black-on-white digit input sent to Tesseract OCR">
+                <canvas id="ocrDebugCanvas" width="90" height="90"></canvas>
+              </div>
+              <div>
+                <div class="row" style="gap: 16px;">
+                  <div>
+                    <span class="muted">OCR Detected Slot</span>
+                    <div id="ocrDetectedSlot" class="detected-big">--</div>
+                  </div>
+                  <div>
+                    <span class="muted">Confidence / Latency</span>
+                    <div id="ocrStats" style="font-size: 13px; font-weight: 600;">--</div>
+                  </div>
+                  <div>
+                    <span class="muted" style="display: block; margin-bottom: 2px;">OCR Digit Mode</span>
+                    <select id="liveOcrPolarity" style="padding: 3px 7px; font-size: 12px;">
+                      <option value="white-on-dark">White on Dark (BGMI)</option>
+                      <option value="dark-on-light">Dark on Light (ScarFall 2.0)</option>
+                      <option value="auto">Auto Detect</option>
+                    </select>
+                  </div>
+                </div>
+                <p class="muted" id="ocrWorkerMsg" style="margin-top: 3px;">OCR worker ready on demand.</p>
+              </div>
+              <div class="row">
+                <button id="startOcrBtn" class="btn btn-green">Start Auto OCR</button>
+                <button id="stopOcrBtn" class="btn btn-danger" style="display: none;">Stop OCR</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Active Broadcast Monitor + Nudge + Quick OBS URL + Quick Switcher -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>On-Air Broadcast Card</h2>
+                <p class="muted">Synced across Bottom-Left &amp; Top-Left overlays</p>
+              </div>
+              <button id="monitorClearBtn" class="btn btn-sm btn-danger">Hide</button>
+            </div>
+            <div class="broadcast-monitor" id="broadcastMonitor">
+              <div class="monitor-logo" id="monitorLogoBox" style="border-radius: 0;">
+                <img id="monitorLogoImg" alt="" style="display: none;" />
+                <span id="monitorLogoEmpty" class="muted">--</span>
+              </div>
+              <div style="min-width: 0; flex: 1;">
+                <div class="muted" id="monitorSlotMeta" style="margin-bottom: 5px;">No slot active</div>
+                <div class="monitor-banner" id="monitorBanner" style="background: #0e7490; display: none; clip-path: none;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Live OBS Position &amp; Size Nudge</h2>
+                <p class="muted">Fine-tune exact placement live inside OBS</p>
+              </div>
+              <label class="row muted" style="font-size: 12px; cursor: pointer;">
+                <input id="toggleObsGuide" type="checkbox" />
+                Show Guide in OBS
+              </label>
+            </div>
+            <div class="row" style="justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+              <div class="row" style="gap: 5px;">
+                <select id="nudgeTargetSelect" style="padding: 4px 7px;">
+                  <option value="logoOnly">Logo Box Only</option>
+                  <option value="bannerOnly">Team Name Box Only</option>
+                  <option value="bottom">Grouped (Logo + Banner)</option>
+                  <option value="topLeft">Top-Left Logo</option>
+                </select>
+                <select id="nudgeStepSelect" style="padding: 4px 7px;">
+                  <option value="2">2 px</option>
+                  <option value="10" selected>10 px</option>
+                  <option value="25">25 px</option>
+                </select>
+                <button class="btn btn-sm" data-nudge="left">&#9664;</button>
+                <button class="btn btn-sm" data-nudge="up">&#9650;</button>
+                <button class="btn btn-sm" data-nudge="down">&#9660;</button>
+                <button class="btn btn-sm" data-nudge="right">&#9654;</button>
+              </div>
+              <div class="row" style="gap: 5px;">
+                <button class="btn btn-sm" data-dim="w" data-dir="-1">W &minus;</button>
+                <button class="btn btn-sm" data-dim="w" data-dir="1">W +</button>
+                <button class="btn btn-sm" data-dim="h" data-dir="-1">H &minus;</button>
+                <button class="btn btn-sm" data-dim="h" data-dir="1">H +</button>
+                <button class="btn btn-sm" data-scale="-1">Size &minus;</button>
+                <button class="btn btn-sm" data-scale="1">Size +</button>
+              </div>
+            </div>
+            <p id="nudgeCoordReadout" class="muted" style="font-family: ui-monospace, monospace;"></p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>OBS Overlay &amp; ngrok Link</h2>
+                <p class="muted">Use <strong>Local OBS</strong> on the same PC (instant) or start <strong>ngrok</strong> for remote OBS</p>
+              </div>
+              <div class="row">
+                <button id="testObsLiveBtn" class="btn btn-sm" title="Send first assigned team to OBS to verify connection">Test OBS</button>
+                <button id="quickTunnelBtn" class="btn btn-cyan btn-sm">Start ngrok Link</button>
+              </div>
+            </div>
+            <div class="url-row">
+              <span class="muted" style="width: 72px; font-size: 11px;">Local OBS:</span>
+              <input id="quickLocalOverlayUrl" type="text" readonly />
+              <button class="btn btn-sm" data-copy="quickLocalOverlayUrl">Copy Local</button>
+            </div>
+            <div class="url-row">
+              <span class="muted" style="width: 72px; font-size: 11px;">Public OBS:</span>
+              <input id="quickOverlayUrl" type="text" readonly placeholder="Click Start ngrok Link (optional)..." />
+              <button class="btn btn-sm" data-copy="quickOverlayUrl">Copy Public</button>
+            </div>
+            <p class="muted" id="quickTunnelHint"></p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Quick Slot Switcher (1&ndash;25)</h2>
+                <p class="muted">1-click manual override</p>
+              </div>
+              <button class="btn btn-sm" id="goToRosterBtn">Manage Teams &rarr;</button>
+            </div>
+            <div id="quickSwitcherGrid" class="quick-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TEAMS & BULK LOGO IMPORTER -->
+    <section id="view-roster" class="view-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Bulk Logo &amp; Team Auto-Importer</h2>
+            <p class="muted">
+              Drop all team logo images at once (e.g. <code>8 - iQOO SOUL.png</code>, <code>Slot12_GodLike.png</code>) &mdash; Slot # and Team Name are extracted automatically!
+            </p>
+          </div>
+          <div class="row">
+            <button id="openPasteListBtn" class="btn btn-sm">Paste Lobby List (Text)</button>
+            <button id="bulkJsonModalBtn" class="btn btn-sm">JSON Backup</button>
+          </div>
+        </div>
+
+        <div id="bulkDropzone" class="bulk-dropzone">
+          <p style="font-size: 14px; font-weight: 700; margin-bottom: 6px;">
+            Drag &amp; Drop Team Logos Here (PNG / JPG / WEBP / SVG)
+          </p>
+          <p class="muted" style="margin-bottom: 12px;">
+            Auto-parses slot numbers and team names from filenames. Both Bottom-Left and Top-Left logos update automatically from these team logos.
+          </p>
+          <div class="row" style="justify-content: center;">
+            <button id="selectBulkFilesBtn" class="btn btn-primary">Select Multiple Logo Images</button>
+            <button id="selectBulkFolderBtn" class="btn btn-cyan">Select Entire Logos Folder</button>
+            <input id="bulkFilesInput" type="file" accept="image/*" multiple style="display: none;" />
+            <input id="bulkFolderInput" type="file" accept="image/*" webkitdirectory multiple style="display: none;" />
+          </div>
+        </div>
+
+        <div id="bulkQueueSection" style="display: none; margin-top: 14px;">
+          <div class="card-header" style="margin-bottom: 6px;">
+            <div>
+              <strong id="bulkQueueTitle">0 Logo(s) Ready to Import</strong>
+              <span class="muted" style="margin-left: 8px;">Review or adjust before applying</span>
+            </div>
+            <div class="row">
+              <button id="autoNumberQueueBtn" class="btn btn-sm">Auto-Number 1..25</button>
+              <button id="clearQueueBtn" class="btn btn-sm btn-danger">Discard Queue</button>
+              <button id="applyBulkQueueBtn" class="btn btn-green">Upload &amp; Save All</button>
+            </div>
+          </div>
+          <div style="overflow-x: auto; max-height: 360px; overflow-y: auto;">
+            <table class="bulk-queue-table">
+              <thead>
+                <tr>
+                  <th>Logo</th>
+                  <th>Filename</th>
+                  <th style="width: 95px;">Slot #</th>
+                  <th>Team Name</th>
+                  <th style="width: 110px;">Colors</th>
+                  <th style="width: 60px;"></th>
+                </tr>
+              </thead>
+              <tbody id="bulkQueueBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="row">
+            <h2>Slots 1&ndash;25 Roster</h2>
+            <div class="tabs" style="margin-bottom: 0; margin-left: 8px;">
+              <button class="tab-btn roster-filter active" data-filter="all">All (25)</button>
+              <button class="tab-btn roster-filter" data-filter="assigned">Assigned</button>
+              <button class="tab-btn roster-filter" data-filter="empty">Empty</button>
+            </div>
+            <input id="rosterSearchInput" type="text" placeholder="Search slot or team..." style="width: 180px;" />
+          </div>
+
+          <div class="row">
+            <span class="muted">Global Colors:</span>
+            <input id="themeBannerColor" type="color" value="#0e7490" title="Banner Color" />
+            <input id="themeLogoBgColor" type="color" value="#0c1824" title="Logo Card BG" />
+            <input id="themeTextColor" type="color" value="#ffffff" title="Banner Text Color" />
+            <button id="applyThemeAllBtn" class="btn btn-sm">Apply to All 25</button>
+            <button id="clearAllTeamsBtn" class="btn btn-sm btn-danger">Reset All Slots</button>
+          </div>
+        </div>
+
+        <div id="slotsList" class="roster-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: FULL CUSTOMIZATION, REMOTE ADMIN & OBS LINK -->
+    <section id="view-setup" class="view-panel">
+      <div class="settings-grid">
+        <!-- Left: Links, Security, Embedded Live Preview -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Public OBS (ngrok) &amp; Remote Admin Links</h2>
+                <p class="muted">Local OBS works on the same PC with zero lag; use ngrok for far-away OBS or Remote Admin</p>
+              </div>
+              <a id="previewAssignedLink" href="/overlay?slot=1" target="_blank" class="btn btn-sm">Preview Overlay</a>
+            </div>
+
+            <div class="url-row">
+              <span class="muted" style="width: 105px;">Local OBS:</span>
+              <input id="localOverlayUrl" type="text" readonly />
+              <button class="btn btn-sm" data-copy="localOverlayUrl">Copy</button>
+            </div>
+
+            <div class="url-row" id="lanRow" style="display: none;">
+              <span class="muted" style="width: 105px;">LAN OBS:</span>
+              <input id="lanOverlayUrl" type="text" readonly />
+              <button class="btn btn-sm" data-copy="lanOverlayUrl">Copy</button>
+            </div>
+
+            <div class="url-row">
+              <span class="muted" style="width: 105px;">Public OBS:</span>
+              <input id="publicOverlayUrl" type="text" readonly placeholder="Click Start ngrok Link..." />
+              <button class="btn btn-sm" data-copy="publicOverlayUrl">Copy</button>
+              <button id="startTunnelBtn" class="btn btn-cyan btn-sm">Start ngrok Link</button>
+              <button id="detectTunnelBtn" class="btn btn-sm" title="Detect ngrok already running on port 4040">Detect</button>
+              <button id="stopTunnelBtn" class="btn btn-danger btn-sm" style="display: none;">Stop</button>
+            </div>
+
+            <div class="url-row">
+              <span class="muted" style="width: 105px;">Remote Admin:</span>
+              <input id="publicAdminUrl" type="text" readonly placeholder="Starts automatically with ngrok..." />
+              <button class="btn btn-sm" data-copy="publicAdminUrl">Copy</button>
+            </div>
+            <p id="tunnelHint" class="muted" style="margin-bottom: 10px;"></p>
+
+            <div class="section-sub">
+              <h3>ngrok Authtoken, Admin Passcode &amp; Cloud Sync</h3>
+              <div class="row" style="margin-bottom: 8px;">
+                <input id="cfgNgrokToken" type="password" placeholder="ngrok Authtoken (only needed if ngrok asks to login)" style="flex: 1;" />
+                <button id="saveNgrokTokenBtn" class="btn btn-sm btn-cyan">Save Token</button>
+              </div>
+              <div class="row" style="margin-bottom: 8px;">
+                <input id="cfgAdminPasscode" type="password" placeholder="Optional Remote Admin Passcode (leave blank = open)" style="flex: 1;" />
+                <button id="savePasscodeBtn" class="btn btn-sm btn-primary">Save Passcode</button>
+              </div>
+              <div class="row">
+                <input id="remoteSyncUrl" type="text" style="flex: 1;" placeholder="Optional Cloud Server Sync URL (e.g. https://your-app.onrender.com)" />
+                <button id="saveRemoteSyncBtn" class="btn btn-sm">Save Target</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Live Overlay Output Preview</h2>
+                <p class="muted">Actual <code>/overlay?debug=1</code> render</p>
+              </div>
+              <a href="/overlay?debug=1" target="_blank" class="btn btn-sm">Open Debug View</a>
+            </div>
+            <div style="position: relative; width: 100%; aspect-ratio: 16/9; background: repeating-conic-gradient(#141a26 0% 25%, #0e131d 0% 50%) 50% / 20px 20px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;">
+              <iframe src="/overlay?debug=1" style="width: 100%; height: 100%; border: none;" title="Live OBS Overlay Preview"></iframe>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Complete Overlay HUD Customization & Exact Position Values -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Full Overlay Customization &amp; Positions</h2>
+                <p class="muted">Sharp Rectangle or Slanted style, show/hide toggles, colors, or exact 1920&times;1080 numbers</p>
+              </div>
+              <div class="row">
+                <button id="snapToOcrBtn2" class="btn btn-cyan btn-sm">Snap Bottom Card</button>
+                <button id="resetLayoutBtn" class="btn btn-sm">Reset Preset</button>
+              </div>
+            </div>
+
+            <div class="row" style="gap: 14px; margin-bottom: 12px;">
+              <label class="row muted" style="cursor: pointer;"><input id="cfgShowLogo" type="checkbox" checked /> Show Bottom Logo</label>
+              <label class="row muted" style="cursor: pointer;"><input id="cfgShowBanner" type="checkbox" checked /> Show Team Banner</label>
+              <label class="row muted" style="cursor: pointer;"><input id="cfgShowTopLeftLogo" type="checkbox" checked /> Show Top-Left Logo</label>
+              <label class="row muted" style="cursor: pointer;"><input id="cfgHideUnassigned" type="checkbox" checked /> Hide Unassigned</label>
+            </div>
+
+            <div class="grid-4" style="margin-bottom: 10px;">
+              <div class="field">
+                <label>Banner Shape</label>
+                <select id="cfgBannerShape" style="width: 100%;">
+                  <option value="rectangle">Sharp Rectangle</option>
+                  <option value="slanted">Slanted (Angled)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Logo Fit</label>
+                <select id="cfgLogoFit" style="width: 100%;">
+                  <option value="contain">Contain (Full Logo)</option>
+                  <option value="cover">Cover (Fill Box)</option>
+                </select>
+              </div>
+              <div class="field"><label>Logo Radius (0=Sharp)</label><input id="cfgLogoRadius" type="number" min="0" /></div>
+              <div class="field"><label>Banner Radius (0=Sharp)</label><input id="cfgBannerRadius" type="number" min="0" /></div>
+            </div>
+
+            <!-- Text & Font Styling -->
+            <div class="section-sub">
+              <h3>Team Name Text &amp; Font Styling</h3>
+              <div class="grid-4">
+                <div class="field">
+                  <label>Font Family</label>
+                  <select id="cfgFontFamily" style="width: 100%;">
+                    <option value="Barlow Condensed">Barlow Condensed</option>
+                    <option value="Rajdhani">Rajdhani</option>
+                    <option value="Teko">Teko</option>
+                    <option value="Oswald">Oswald</option>
+                    <option value="Bebas Neue">Bebas Neue</option>
+                    <option value="Anton">Anton</option>
+                    <option value="Russo One">Russo One</option>
+                    <option value="Orbitron">Orbitron</option>
+                    <option value="Chakra Petch">Chakra Petch</option>
+                    <option value="Montserrat">Montserrat</option>
+                    <option value="Roboto Condensed">Roboto Condensed</option>
+                    <option value="Poppins">Poppins</option>
+                    <option value="Impact">Impact</option>
+                    <option value="Bahnschrift">Bahnschrift</option>
+                    <option value="Arial Narrow">Arial Narrow</option>
+                    <option value="__custom__">Custom Font...</option>
+                  </select>
+                </div>
+                <div class="field" id="cfgCustomFontWrap">
+                  <label>Custom Font Name</label>
+                  <input id="cfgCustomFontFamily" type="text" placeholder="e.g. Agency FB, Gotham" />
+                </div>
+                <div class="field"><label>Font Size (px)</label><input id="cfgFontSize" type="number" min="8" max="96" /></div>
+                <div class="field">
+                  <label>Font Weight</label>
+                  <select id="cfgFontWeight" style="width: 100%;">
+                    <option value="500">500 (Medium)</option>
+                    <option value="600">600 (SemiBold)</option>
+                    <option value="700">700 (Bold)</option>
+                    <option value="800">800 (ExtraBold)</option>
+                    <option value="900">900 (Black)</option>
+                  </select>
+                </div>
+                <div class="field"><label>Letter Spacing (px)</label><input id="cfgLetterSpacing" type="number" step="0.2" min="-2" max="12" /></div>
+                <div class="field">
+                  <label>Text Align</label>
+                  <select id="cfgTextAlign" style="width: 100%;">
+                    <option value="left">Left</option>
+                    <option value="center">Center</option>
+                    <option value="right">Right</option>
+                  </select>
+                </div>
+                <div class="field"><label>Padding Left (px)</label><input id="cfgBannerPaddingLeft" type="number" min="0" max="60" /></div>
+                <div class="field"><label>Padding Right (px)</label><input id="cfgBannerPaddingRight" type="number" min="0" max="60" /></div>
+              </div>
+              <div class="row" style="margin-top: 8px; gap: 16px;">
+                <label class="row muted" style="cursor: pointer;"><input id="cfgUppercase" type="checkbox" checked /> Uppercase</label>
+                <label class="row muted" style="cursor: pointer;"><input id="cfgFontItalic" type="checkbox" /> Italic</label>
+                <label class="row muted" style="cursor: pointer;"><input id="cfgTextShadow" type="checkbox" checked /> Text Shadow</label>
+              </div>
+            </div>
+
+            <!-- Bottom-Left Logo & Team Banner Coordinates -->
+            <div class="section-sub">
+              <h3>Bottom-Left Logo Box &amp; Team Banner (1920&times;1080 px)</h3>
+              <div class="grid-4">
+                <div class="field"><label>Logo X</label><input id="cfgLogoX" type="number" /></div>
+                <div class="field"><label>Logo Y</label><input id="cfgLogoY" type="number" /></div>
+                <div class="field"><label>Logo W</label><input id="cfgLogoW" type="number" /></div>
+                <div class="field"><label>Logo H</label><input id="cfgLogoH" type="number" /></div>
+                <div class="field"><label>Banner X</label><input id="cfgBannerX" type="number" /></div>
+                <div class="field"><label>Banner Y</label><input id="cfgBannerY" type="number" /></div>
+                <div class="field"><label>Banner W</label><input id="cfgBannerW" type="number" /></div>
+                <div class="field"><label>Banner H</label><input id="cfgBannerH" type="number" /></div>
+                <div class="field"><label>Logo Padding (px)</label><input id="cfgLogoPadding" type="number" min="0" /></div>
+                <div class="field"><label>Logo Border W</label><input id="cfgLogoBorderW" type="number" min="0" max="10" /></div>
+                <div class="field"><label>Logo Border Color</label><input id="cfgLogoBorderColor" type="color" value="#ffffff" /></div>
+                <div class="field"><label>Slant (&deg; if Slanted)</label><input id="cfgSkew" type="number" /></div>
+                <div class="field"><label>Banner Border W</label><input id="cfgBannerBorderW" type="number" min="0" max="10" /></div>
+                <div class="field"><label>Banner Border Color</label><input id="cfgBannerBorderColor" type="color" value="#ffffff" /></div>
+              </div>
+              <div class="row" style="margin-top: 8px; gap: 16px;">
+                <label class="row muted" style="cursor: pointer;"><input id="cfgLogoShadow" type="checkbox" checked /> Logo Box Shadow</label>
+              </div>
+            </div>
+
+            <!-- Top-Left Team Eliminations Logo Box -->
+            <div class="section-sub">
+              <h3>Top-Left Team Eliminations Logo Box (1920&times;1080 px)</h3>
+              <div class="grid-4">
+                <div class="field"><label>Top-Left X</label><input id="cfgTopLeftX" type="number" /></div>
+                <div class="field"><label>Top-Left Y</label><input id="cfgTopLeftY" type="number" /></div>
+                <div class="field"><label>Top-Left W</label><input id="cfgTopLeftW" type="number" /></div>
+                <div class="field"><label>Top-Left H</label><input id="cfgTopLeftH" type="number" /></div>
+                <div class="field"><label>Padding (px)</label><input id="cfgTopLeftPadding" type="number" /></div>
+                <div class="field"><label>Radius (0=Sharp)</label><input id="cfgTopLeftRadius" type="number" /></div>
+                <div class="field"><label>BG Color</label><input id="cfgTopLeftBg" type="color" value="#0c0e12" /></div>
+                <div class="field"><label>Border W</label><input id="cfgTopLeftBorderW" type="number" min="0" max="10" /></div>
+              </div>
+              <div class="row" style="margin-top: 8px; gap: 16px;">
+                <label class="row muted" style="cursor: pointer;"><input id="cfgTopLeftUseTeamBg" type="checkbox" /> Use Team Logo BG Color</label>
+                <label class="row muted" style="cursor: pointer;">
+                  Fit:
+                  <select id="cfgTopLeftFit" style="padding: 3px 6px;">
+                    <option value="contain">Contain</option>
+                    <option value="cover">Cover</option>
+                  </select>
+                </label>
+                <label class="row muted">
+                  Border:
+                  <input id="cfgTopLeftBorderColor" type="color" value="#ffffff" />
+                </label>
+              </div>
+            </div>
+
+            <!-- OCR Engine Tuning -->
+            <div class="section-sub">
+              <h3>OCR Scanner Tuning</h3>
+              <div class="grid-4" style="margin-bottom: 10px;">
+                <div class="field">
+                  <label>Digit Polarity</label>
+                  <select id="cfgOcrPolarity" style="width: 100%;">
+                    <option value="white-on-dark">White on Dark (BGMI)</option>
+                    <option value="dark-on-light">Dark on Light (ScarFall 2.0)</option>
+                    <option value="auto">Auto Detect</option>
+                  </select>
+                </div>
+                <div class="field"><label>Scan FPS</label><input id="cfgFps" type="number" min="1" max="15" /></div>
+                <div class="field"><label>Stability Frames</label><input id="cfgStability" type="number" min="1" max="8" /></div>
+                <div class="field"><label>Min Confidence (%)</label><input id="cfgMinConf" type="number" min="20" max="95" /></div>
+                <div class="field"><label>Min Slot</label><input id="cfgMinSlot" type="number" min="1" max="25" /></div>
+                <div class="field"><label>Max Slot</label><input id="cfgMaxSlot" type="number" min="1" max="25" /></div>
+                <div class="field" style="grid-column: span 2;">
+                  <label>White Threshold (BGMI): <span id="cfgWhiteThreshVal">190</span></label>
+                  <input id="cfgWhiteThresh" type="range" min="120" max="240" value="190" style="width: 100%;" />
+                </div>
+              </div>
+              <div class="row" style="justify-content: space-between; gap: 12px;">
+                <label class="row muted" style="cursor: pointer; flex: 1;">
+                  Dark Threshold (ScarFall 2.0):
+                  <input id="cfgDarkThresh" type="range" min="60" max="190" value="130" />
+                  <span id="cfgDarkThreshVal">130</span>
+                </label>
+                <button id="saveConfigBtn" class="btn btn-primary">Save All Settings</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Paste Lobby Text List Modal -->
+  <div id="pasteListModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <h2>Paste Tournament Slot List</h2>
+        <button id="closePasteListBtn" class="btn btn-sm">Close</button>
+      </div>
+      <p class="muted" style="margin-bottom: 8px;">
+        Paste lines like <code>8 - iQOO SOUL</code>, <code>1. Team XSpark</code>, <code>Slot 2: GodLike</code>, or one team per line.
+      </p>
+      <textarea id="pasteListArea" rows="12" style="width: 100%; font-family: ui-monospace, monospace;" placeholder="1. Team XSpark&#10;2. GodLike Esports&#10;8 - iQOO SOUL"></textarea>
+      <div class="row" style="justify-content: flex-end; margin-top: 12px;">
+        <button id="applyPasteListBtn" class="btn btn-primary">Parse &amp; Save Team Names</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk JSON Backup Modal -->
+  <div id="bulkModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-header">
+        <h2>JSON Backup Import / Export</h2>
+        <button id="closeBulkModalBtn" class="btn btn-sm">Close</button>
+      </div>
+      <textarea id="bulkJsonArea" rows="13" style="width: 100%; font-family: ui-monospace, monospace;"></textarea>
+      <div class="row" style="justify-content: flex-end; margin-top: 12px;">
+        <button id="applyBulkBtn" class="btn btn-primary">Apply JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remote Admin Passcode Modal -->
+  <div id="passcodeModal" class="modal-backdrop">
+    <div class="modal" style="width: min(400px, 100%);">
+      <h2 style="margin-bottom: 8px;">Admin Passcode Required</h2>
+      <p class="muted" style="margin-bottom: 12px;">Enter the broadcast admin passcode to edit teams or control the live overlay.</p>
+      <input id="passcodePromptInput" type="password" placeholder="Enter passcode..." style="width: 100%; margin-bottom: 12px;" />
+      <div class="row" style="justify-content: flex-end;">
+        <button id="passcodeUnlockBtn" class="btn btn-primary">Unlock Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/vendor/tesseract/tesseract.min.js"></script>
+  <script src="/vendor/obs-websocket-js/obs-ws.global.js"></script>
+  <script src="/ocr-engine.js"></script>
+  <script src="/admin.js"></script>
+</body>
+</html>
